@@ -1,0 +1,54 @@
+﻿body {
+    background-image: url('/img/bg-login.jpg'); /* Update with your image path */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.welcome-banner {
+    text-align: center;
+    font-size: 2rem;
+    padding-top: 2rem;
+    color: #333;
+    font-family: 'Pacifico', cursive;
+}
+
+.neumorphic-card {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 10px 10px 30px #bebebe, -10px -10px 30px #ffffff;
+    max-width: 400px;
+    margin: 40px auto;
+    text-align: center;
+}
+
+.neumorphic-input {
+    width: 100%;
+    padding: 0.8rem;
+    border: none;
+    border-radius: 10px;
+    background: #e0e0e0;
+    box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;
+    margin-bottom: 1rem;
+}
+
+.neumorphic-button {
+    width: 100%;
+    padding: 0.8rem;
+    border: none;
+    border-radius: 12px;
+    background: #e0e0e0;
+    font-weight: bold;
+    box-shadow: 5px 5px 15px #bebebe, -5px -5px 15px #ffffff;
+    transition: all 0.3s ease;
+}
+
+    .neumorphic-button:hover {
+        box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;
+    }

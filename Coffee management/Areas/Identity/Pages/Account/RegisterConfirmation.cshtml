@@ -1,0 +1,33 @@
+﻿@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Register Confirmation";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="welcome-banner">
+        Account Registration
+    </div>
+
+    <div class="neumorphic neumorphic-card text-center">
+        <h1>@ViewData["Title"]</h1>
+
+        @if (Model.DisplayConfirmAccountLink)
+        {
+            <p>
+                This app does not currently have a real email sender registered. See <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
+                Normally, this would be emailed: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Click here to confirm your account</a>
+            </p>
+        }
+        else
+        {
+            <p>Please check your email to confirm your account.</p>
+        }
+
+        <a href="/Identity/Account/Login" class="neumorphic neumorphic-button w-100">Back to Login</a>
+    </div>
+</body>

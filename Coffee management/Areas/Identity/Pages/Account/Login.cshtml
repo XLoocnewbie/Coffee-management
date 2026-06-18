@@ -1,0 +1,115 @@
+﻿@page
+@model Coffee_management.Areas.Identity.Pages.Account.LoginModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    ViewData["Title"] = "Login";
+    var apiBase = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') ?? "";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="neumorphic neumorphic-card">
+        <h1 class="text-center">@ViewData["Title"]</h1>
+
+        <form id="loginForm">
+            <div id="errorMsg" class="text-danger mb-2"></div>
+
+            <div class="form-group">
+                <input type="email" id="email" class="neumorphic neumorphic-input"
+                       placeholder="Email" required />
+            </div>
+
+            <div class="form-group">
+                <input type="password" id="password" class="neumorphic neumorphic-input"
+                       placeholder="Password" required />
+            </div>
+
+            <div class="checkbox">
+                <label>
+                    <input type="checkbox" id="rememberMe" /> Remember me
+                </label>
+            </div>
+
+            <button type="submit" class="neumorphic neumorphic-button">Log in</button>
+
+            <!-- Mỗi chức năng xuống 1 dòng -->
+            <div class="mt-3 d-flex flex-column gap-2 text-center">
+                <a href="/Identity/Account/ForgotPassword">Forgot your password?</a>
+                <a href="/Identity/Account/Register">Register as a new user</a>
+                <a href="/Identity/Account/ResendEmailConfirmation">Resend email confirmation</a>
+                <a href="/Home">Back to Home</a>
+            </div>
+        </form>
+    </div>
+
+    @section Scripts {
+        <script>
+            const apiBase = '@apiBase';
+
+            document.getElementById("loginForm").addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+                const errorMsg = document.getElementById("errorMsg");
+
+                errorMsg.textContent = "";
+                if (!email || !password) {
+                    errorMsg.textContent = "Vui lòng nhập email và mật khẩu.";
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${apiBase}/api/auth/login`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const raw = await response.text();
+
+                    if (!response.ok) {
+                        try {
+                            const jsonErr = JSON.parse(raw);
+                            errorMsg.textContent = jsonErr?.message || JSON.stringify(jsonErr) || raw;
+                        } catch {
+                            errorMsg.textContent = raw || ("Invalid login attempt: " + response.status);
+                        }
+                        console.error("Login failed. HTTP", response.status, raw);
+                        return;
+                    }
+
+                    let data;
+                    try { data = JSON.parse(raw); } catch { data = null; }
+
+                    const token = data?.token ?? data?.Token ?? null;
+                    const emailResp = data?.email ?? email;
+                    const fullNameResp = data?.fullName ?? data?.FullName ?? "";
+
+                    if (!token) {
+                        errorMsg.textContent = "Login success nhưng token không tồn tại trong response.";
+                        console.error("No token in login response:", raw);
+                        return;
+                    }
+
+                    // ✅ Lưu token + email + fullName để navbar cập nhật
+                    localStorage.setItem("token", token);
+                    localStorage.setItem("email", emailResp);
+                    localStorage.setItem("fullName", fullNameResp);
+
+                    // ✅ Redirect về Home
+                    window.location.replace("/");
+                } catch (err) {
+                    console.error("Network/login error", err);
+                    errorMsg.textContent = "Lỗi kết nối: " + err.message;
+                }
+            });
+        </script>
+    }
+</body>

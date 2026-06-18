@@ -1,0 +1,37 @@
+﻿@page
+@model ResendEmailConfirmationModel
+@{
+    ViewData["Title"] = "Resend Email Confirmation";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="welcome-banner">
+        Trouble receiving your confirmation email?
+    </div>
+
+    <div class="neumorphic neumorphic-card">
+        <h2 class="text-center">@ViewData["Title"]</h2>
+        <p class="text-center">Enter your email to resend the confirmation link.</p>
+
+        <form method="post">
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+            <div class="form-group">
+                <input asp-for="Input.Email" class="neumorphic neumorphic-input" placeholder="Email" aria-required="true" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="neumorphic neumorphic-button w-100">Resend</button>
+        </form>
+
+        <a href="/Identity/Account/Login" class="btn btn-secondary mt-3">Back to Login</a>
+    </div>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+</body>

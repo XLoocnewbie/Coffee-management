@@ -1,0 +1,62 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Jost', sans-serif;
+    background-color: #ffffff; /* Màu nền trắng mặc định */
+    color: #333333; /* Màu chữ tối nhẹ cho dễ đọc */
+}
+
+.main {
+    width: 350px;
+    height: 500px;
+    background-color: #a1866f; /* Nâu espresso nhẹ */
+    border-radius: 10px;
+    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.signup {
+    text-align: center;
+}
+
+    .signup h2 {
+        color: #ffffff; /* Chữ trắng trên nền nâu đậm */
+        margin-bottom: 20px;
+    }
+
+    .signup input {
+        display: block;
+        width: 80%;
+        padding: 10px;
+        margin: 10px auto;
+        border-radius: 5px;
+        border: none;
+        background-color: #f5f0e6; /* Nền input sáng */
+        color: #333333;
+    }
+
+        .signup input::placeholder {
+            color: #888888;
+        }
+
+    .signup button {
+        width: 80%;
+        padding: 10px;
+        background: #6b4f3b; /* Nâu chocolate */
+        border: none;
+        border-radius: 5px;
+        color: white;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background 0.3s ease;
+    }
+
+        .signup button:hover {
+            background: #8b6e50; /* Nâu sáng hơn khi hover */
+        }

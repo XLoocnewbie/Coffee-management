@@ -1,0 +1,44 @@
+﻿@section Scripts {
+        <script>
+            $(document).ready(function () {
+                $.get("/api/SanPhamApi", function (data) {
+                    const list = data.$values || data;
+                    let rows = '';
+                    if (list.length === 0) {
+                        rows = '<tr><td colspan="5" class="text-center">Không có sản phẩm nào</td></tr>';
+                    } else {
+                        $.each(list, function (i, item) {
+                            rows += `<tr>
+                                                <td>${item.tenSP || ''}</td>
+                                                <td>${item.loaiSanPham?.tenLoai || ''}</td>
+                                                <td>${(item.giaBan ?? 0).toLocaleString()}</td>
+                                                <td>${item.dvt || ''}</td>
+                                                <td>${item.hinhAnh ? `<img src="${item.hinhAnh}" width="50"/>` : ''}</td>
+                                            </tr>`;
+                        });
+                    }
+                    $("#sanPhamTable tbody").html(rows);
+                });
+            });
+        </script>
+}
+
+<!-- Nút thêm sản phẩm mới -->
+<div class="mb-3">
+    <a href="/SanPham/Create" class="btn btn-success">+ Thêm sản phẩm mới</a>
+</div>
+
+<table id="sanPhamTable" class="table table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>Tên sản phẩm</th>
+            <th>Loại sản phẩm</th>
+            <th>Giá bán</th>
+            <th>Đơn vị tính</th>
+            <th>Hình ảnh</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="5">Đang tải...</td></tr>
+    </tbody>
+</table>

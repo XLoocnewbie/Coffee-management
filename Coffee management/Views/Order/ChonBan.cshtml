@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "Chọn Bàn (API)";
+}
+
+<div class="container">
+    <h2>Chọn Bàn</h2>
+    <div id="alert"></div>
+    <div class="row" id="ban-container"></div>
+</div>
+
+@section Scripts {
+    <script>
+        async function loadBans() {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/OrderApi/GetBans');
+                if (!response.ok) throw new Error("Lỗi khi lấy danh sách bàn.");
+
+                const bans = await response.json();
+                const container = document.getElementById('ban-container');
+                container.innerHTML = '';
+
+                bans.forEach(ban => {
+                    const cardHtml = `
+            <div class="col-md-4 mb-4">
+                <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div class="text-center">
+                        <h4 class="fw-bold">Bàn số ${ban.soBan}</h4>
+                        <p class="mb-3">${ban.trangThai ? '<span class="text-success">Đang trống</span>' : '<span class="text-warning">Đang bận</span>'}</p>
+                    </div>
+                    <div class="text-center">
+                        <a href="/Order/DatHang?maBan=${ban.maBan}" class="glass-btn">Order</a>
+                    </div>
+                </div>
+            </div>
+        `;
+
+                    container.insertAdjacentHTML('beforeend', cardHtml);
+                });
+
+            } catch (error) {
+                console.error(error);
+                alertDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadBans);
+    </script>
+}

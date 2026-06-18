@@ -1,0 +1,155 @@
+﻿@{
+    ViewData["Title"] = "Đặt Hàng cho Bàn số " + ViewBag.BanSo;
+    var maBan = ViewBag.MaBan;
+}
+
+<div class="container">
+    <h2>Đặt Hàng cho Bàn số @ViewBag.BanSo</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <form method="post" asp-action="XacNhanDatHang" asp-route-maBan="@maBan">
+        <div class="form-group mb-4">
+            <label for="SDT">Số điện thoại khách hàng:</label>
+            <input type="tel" class="form-control" name="SDT"
+                   placeholder="Nhập số điện thoại"
+                   pattern="[0-9]{10,11}"
+                   title="Vui lòng nhập số điện thoại 10-11 chữ số"
+
+                   required />
+            <small class="form-text text-muted">Nhập số điện thoại để tích điểm</small>
+        </div>
+
+        <div class="mb-4">
+            <label class="mb-2">Chọn loại sản phẩm:</label>
+            <div class="d-flex flex-wrap" id="categoryButtons">
+                <button type="button" class="btn btn-outline-primary category-btn m-1 active" data-category="all">Tất cả</button>
+            </div>
+        </div>
+
+        <table class="table table-striped table-hover" id="productsTable">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="text-right mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-check"></i> Xác nhận đặt hàng
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let products = [];
+
+            function loadProducts() {
+                $.get('/api/OrderApi/GetSanPhamsWithCategory', function (data) {    
+                    products = data;
+                    renderCategoryButtons();
+                    renderProducts("all");
+                });
+            }
+
+            function renderCategoryButtons() {
+                const uniqueCategories = [...new Set(products.map(p => p.loai))];
+                uniqueCategories.forEach(category => {
+                    $('#categoryButtons').append(`
+                                <button type="button" class="btn btn-outline-primary category-btn m-1" data-category="${category}">
+                                    ${category}
+                                </button>`);
+                });
+            }
+
+            function renderProducts(category) {
+                const filtered = category === "all"
+                    ? products
+                    : products.filter(p => p.loai === category);
+
+                const tbody = $('#productsTable tbody');
+                tbody.empty();
+
+                filtered.forEach((p, index) => {
+                    tbody.append(`
+                                <tr class="product-row" data-category="${p.loai}">
+                                    <td>${p.hinhAnh ? `<img src="${p.hinhAnh}" width="80" height="80" style="object-fit:cover; border-radius: 5px;" />` : '<span class="text-muted">Không có ảnh</span>'}</td>
+                                    <td>${p.tenSP}</td>
+                                    <td>${p.giaBan.toLocaleString('vi-VN')} VNĐ</td>
+                                    <td>
+                                        <input type="number" class="form-control" name="ChiTietOrders[${index}].SoLuong" value="0" min="0" style="width: 80px;" />
+                                        <input type="hidden" name="ChiTietOrders[${index}].MaSP" value="${p.maSP}" />
+                                        <input type="hidden" name="ChiTietOrders[${index}].DonGia" value="${p.giaBan}" />
+                                    </td>
+                                </tr>
+                            `);
+                });
+            }
+
+            // Gắn sự kiện lọc theo loại
+            $('#categoryButtons').on('click', '.category-btn', function () {
+                $('.category-btn').removeClass('active');
+                $(this).addClass('active');
+
+                const selectedCategory = $(this).data('category');
+                renderProducts(selectedCategory);
+            });
+
+            // Tính tổng tiền khi submit
+            $('form').submit(function () {
+                let total = 0;
+                $('input[name$=".SoLuong"]').each(function (index) {
+                    const quantity = parseInt($(this).val());
+                    if (!isNaN(quantity) && quantity > 0) {
+                        const price = parseFloat($('input[name$=".DonGia"]').eq(index).val());
+                        total += quantity * price;
+                    }
+                });
+
+                if (total > 0) {
+                    alert('Tổng tiền: ' + total.toLocaleString('vi-VN') + ' VNĐ');
+                }
+            });
+
+            loadProducts();
+        });
+    </script>
+
+    <style>
+        .category-btn {
+            transition: all 0.3s ease;
+        }
+
+            .category-btn.active {
+                background-color: #007bff;
+                color: white;
+                border-color: #007bff;
+                transform: scale(1.05);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            }
+
+        .product-row {
+            transition: transform 0.3s ease;
+        }
+
+            .product-row:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            }
+
+        input[type="number"] {
+            text-align: center;
+        }
+    </style>
+}

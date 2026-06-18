@@ -1,0 +1,160 @@
+﻿@{
+    ViewData["Title"] = "Chọn Bàn Order (API)";
+}
+
+<style>
+    body {
+        background-color: #fff;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    h2 {
+        color: #4B3832;
+        text-align: center;
+        font-weight: 600;
+        margin-bottom: 40px;
+        font-size: 2rem;
+        letter-spacing: 0.5px;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        color: #333;
+        padding: 25px 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+    }
+
+        .glass-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+    h5 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #5a4635;
+        letter-spacing: 0.3px;
+    }
+
+    .status-text {
+        font-size: 1.1rem;
+        font-weight: 400;
+        margin-bottom: 16px;
+        color: #666;
+    }
+
+    .btn-glass, .btn-danger-glass {
+        padding: 10px 22px;
+        border-radius: 12px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    .btn-glass {
+        background: rgba(0, 0, 0, 0.06);
+        color: #333;
+        border: none;
+    }
+
+        .btn-glass:hover {
+            background: rgba(0, 0, 0, 0.15);
+            color: #000;
+        }
+
+    .btn-danger-glass {
+        background: rgba(255, 70, 70, 0.15);
+        border: none;
+        color: #b50000;
+    }
+
+        .btn-danger-glass:hover {
+            background: rgba(255, 70, 70, 0.3);
+        }
+
+
+</style>
+
+<div class="container">
+    <h2>Chọn Bàn Order</h2>
+    <div id="alert"></div>
+    <div class="row justify-content-center" id="ban-list"></div>
+</div>
+
+@section Scripts {
+    <script>
+            async function loadBans() {
+        const alertDiv = document.getElementById('alert');
+        alertDiv.innerHTML = '';
+
+        try {
+            const banResponse = await fetch('/api/OrderApi/GetBans');
+            if (!banResponse.ok) throw new Error('Failed to fetch bans');
+
+            const datBanResponse = await fetch('/api/OrderApi/GetDatBanHomNay');
+            if (!datBanResponse.ok) throw new Error('Failed to fetch datBanHomNay');
+
+            const bans = await banResponse.json();
+            const datBansHomNay = await datBanResponse.json();
+
+            if (!Array.isArray(bans)) throw new Error('Dữ liệu "bans" trả về không phải là mảng');
+            if (!Array.isArray(datBansHomNay)) throw new Error('Dữ liệu "datBansHomNay" trả về không phải là mảng');
+
+            const container = document.getElementById('ban-list');
+            container.innerHTML = '';
+
+            bans.forEach(ban => {
+                const datBan = datBansHomNay.find(db => db.maBan === ban.maBan);
+                const trangThaiText = datBan ? `Đã đặt (${datBan.caDat})` : (ban.trangThai ? 'Trống' : 'Bận');
+
+                const html = `
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4 d-flex justify-content-center">
+                        <div class="glass-card w-100">
+                            <div>
+                                <h5>Bàn số ${ban.soBan}</h5>
+                                <p class="status-text">${trangThaiText}</p>
+                            </div>
+                            <div>
+                                ${datBan 
+                                    ? `<button class="btn-danger-glass" onclick="deleteDatBan(${datBan.maDatBan})">Xoá đặt bàn</button>`
+                                    : `<form method="post" action="/Order/ChonBanOrder?maBan=${ban.maBan}">
+                                        <button type="submit" class="btn-glass">Order</button>
+                                       </form>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        } catch (error) {
+            console.error(error);
+            alertDiv.innerHTML = `<div class="alert alert-danger">Lỗi khi tải dữ liệu: ${error.message}</div>`;
+        }
+    }
+
+            // Trong file JavaScript/view
+    async function deleteDatBan(maDatBan) { // Sửa tên tham số cho rõ ràng
+        if (!confirm("Bạn có chắc muốn xoá đặt bàn này không?")) return;
+
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.action = `/Order/XoaDatBan?id=${maDatBan}`; // Truyền MaDatBan
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+        document.addEventListener("DOMContentLoaded", loadBans);
+    </script>
+}

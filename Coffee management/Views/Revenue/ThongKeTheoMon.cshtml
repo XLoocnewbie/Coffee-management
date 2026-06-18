@@ -1,0 +1,161 @@
+﻿@using CoffeeManagement.Core.Models.ViewModels
+@model dynamic
+@{
+    string mode = ViewBag.Mode as string ?? "list"; // "list" or "detail"
+    int maSP = ViewBag.MaSP ?? 0;
+    string type = ViewBag.Type as string ?? "daily";
+    string title = mode == "detail"
+        ? $"Chi tiết doanh thu món - Mã SP: {maSP} ({(type == "weekly" ? "Theo tuần" : "Theo ngày")})"
+        : "Thống kê doanh thu theo món";
+}
+
+<h2>@title</h2>
+
+@if (mode == "detail")
+{
+        <div class="mb-3">
+            <form method="get" asp-action="ChiTietMon" asp-controller="Revenue">
+                <input type="hidden" name="maSP" value="@maSP" />
+                <label for="type">Loại thống kê:</label>
+                <select id="type" name="type" onchange="this.form.submit()" class="form-control" style="width: 200px; display: inline-block;">
+                    <option value="daily" selected="@((type == "daily") ? "selected" : null)">Theo ngày</option>
+                    <option value="weekly" selected="@((type == "weekly") ? "selected" : null)">Theo tuần</option>
+                </select>
+            </form>
+            <a asp-action="ThongKeTheoMon" asp-controller="Revenue" class="btn btn-secondary mt-2">⬅ Quay lại</a>
+        </div>
+
+    @if (Model != null)
+    {
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>@(type == "weekly" ? "Tuần bắt đầu" : "Ngày")</th>
+                            <th>Doanh thu (VNĐ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                @foreach (RevenueViewModel item in Model)
+                {
+                                <tr>
+                                    <td>@item.Ngay.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.DoanhThu.ToString("N0")</td>
+                                </tr>
+                }
+                    </tbody>
+                </table>
+    }
+    else
+    {
+                <div id="detail-result">Đang tải dữ liệu...</div>
+    }
+}
+else
+{
+    @if (Model != null)
+    {
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Mã SP</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Doanh thu (VNĐ)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                @foreach (ProductRevenueViewModel item in Model)
+                {
+                                <tr>
+                                    <td>@item.MaSP</td>
+                                    <td>@item.TenSP</td>
+                                    <td>@item.SoLuong</td>
+                                    <td>@item.DoanhThu.ToString("N0")</td>
+                                    <td>
+                                        <a asp-action="ChiTietMon"
+                                           asp-controller="Revenue"
+                                           asp-route-maSP="@item.MaSP"
+                                           asp-route-type="daily"
+                                           class="btn btn-sm btn-primary">
+                                            Xem chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                }
+                    </tbody>
+                </table>
+    }
+    else
+    {
+                <div id="list-result">Đang tải dữ liệu...</div>
+    }
+}
+
+@section Scripts {
+        <script>
+            const mode = "@mode";
+            const maSP = "@maSP";
+            const type = "@type";
+
+            document.addEventListener("DOMContentLoaded", async () => {
+                if (mode === "detail" && !@((Model != null).ToString().ToLower())) {
+                    const url = `/api/revenueapi/product/${maSP}/${type}`;
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    renderDetail(data, type);
+                }
+
+                if (mode === "list" && !@((Model != null).ToString().ToLower())) {
+                    const response = await fetch("/api/revenueapi/by-product");
+                    const data = await response.json();
+                    renderList(data);
+                }
+            });
+
+            function renderDetail(data, type) {
+                let html = `<table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>${type === "weekly" ? "Tuần bắt đầu" : "Ngày"}</th>
+                                        <th>Doanh thu (VNĐ)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>`;
+                data.forEach(item => {
+                    const date = new Date(item.ngay);
+                    html += `<tr>
+                                <td>${date.toLocaleDateString()}</td>
+                                <td>${item.doanhThu.toLocaleString()}</td>
+                             </tr>`;
+                });
+                html += "</tbody></table>";
+                document.getElementById("detail-result").innerHTML = html;
+            }
+
+            function renderList(data) {
+                let html = `<table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Mã SP</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Số lượng</th>
+                                        <th>Doanh thu (VNĐ)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>`;
+                data.forEach(item => {
+                    html += `<tr>
+                                <td>${item.maSP}</td>
+                                <td>${item.tenSP}</td>
+                                <td>${item.soLuong}</td>
+                                <td>${item.doanhThu.toLocaleString()}</td>
+                                <td><a href="/Revenue/ChiTietMon?maSP=${item.maSP}&type=daily" class="btn btn-sm btn-primary">Xem chi tiết</a></td>
+                             </tr>`;
+                });
+                html += "</tbody></table>";
+                document.getElementById("list-result").innerHTML = html;
+            }
+        </script>
+}

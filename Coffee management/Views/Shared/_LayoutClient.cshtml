@@ -1,0 +1,349 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>@ViewData["Title"] - LoTi Coffee & Tea</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Favicon -->
+    <link href="~/img/favicon.ico" rel="icon">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;400&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 4 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet">
+
+    <!-- Customized Stylesheet -->
+    <link href="~/css/style.min.css" rel="stylesheet" asp-append-version="true" />
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: none;
+            z-index: 1000;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 50px;
+            font-size: 20px;
+            color: #fff;
+            background-color: #b8860b;
+            border: none;
+            transition: background-color 0.3s ease;
+        }
+
+            .back-to-top:hover {
+                background-color: #0056b3;
+            }
+
+        #menu img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* 👇 THÊM STYLE CHO AVATAR */
+        .avatar-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .footer h6,
+        .footer p {
+            color: wheat !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ✅ Navbar -->
+    <nav class="navbar navbar-expand-lg custom-navbar bg-light border-bottom">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand fw-bold fs-4" href="/" style="color: #6F4E37;">☕ LoFi Coffee & Tea</a>
+
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+                <ul class="navbar-nav ml-auto" id="menu-nav">
+                    <li class="nav-item"><a class="nav-link" href="/#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#service">Service</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#menu">Menu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#contact">Contact</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center text-end">
+                    <!-- Chưa login -->
+                    <a id="nav-login" href="/Identity/Account/Login" class="btn btn-outline-primary ml-2">Login</a>
+                    <a id="nav-register" href="/Identity/Account/Register" class="btn btn-primary ml-2">Register</a>
+
+                    <!-- Đã login -->
+                    <div id="nav-user" class="dropdown ml-3" style="display:none;">
+                        <a class="btn btn-outline-dark dropdown-toggle d-flex align-items-center" href="#" role="button" id="userDropdown"
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <img id="user-avatar" src="/img/default-avatar.png" alt="Avatar" class="avatar-small">
+                            <span id="user-name" class="ml-2">User</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                            <a class="dropdown-item" href="/Identity/Account/Manage/PersonalData">
+                                <i class="fas fa-user-circle mr-2"></i>My Profile
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" onclick="logout()">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ✅ Nội dung trang con -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- ✅ Footer -->
+    <footer class="container-fluid footer text-white mt-5 pt-5 px-0 position-relative overlay-top">
+        <div class="row mx-0 pt-5 px-sm-3 px-lg-5 mt-4">
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4">Get In Touch</h4>
+                <p><i class="fa fa-map-marker-alt mr-2"></i>57 Street 29, Ward 2, Linh Dong, Thu Duc City, HCMC</p>
+                <p><i class="fa fa-phone-alt mr-2"></i>0703326445</p>
+                <p class="m-0"><i class="fa fa-envelope mr-2"></i>locthongminh111@gmail.com</p>
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4">Follow Us</h4>
+                <p>Connect with us on social media for exclusive content.</p>
+                <div>
+                    <a href="https://id.zalo.me" target="_blank"><img src="~/img/Zalo.jpg" width="40" height="40"></a>
+                    <a href="https://facebook.com" target="_blank"><img src="~/img/Facebook.png" width="40" height="40"></a>
+                    <a href="https://messenger.com" target="_blank"><img src="~/img/facebook-messenger1.jpg" width="40" height="40"></a>
+                    <a href="https://instagram.com" target="_blank"><img src="~/img/Instagram.jpg" width="40" height="40"></a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4">Open Hours</h4>
+                <h6>Monday - Friday</h6><p>8.00 AM - 10.00 PM</p>
+                <h6>Saturday - Sunday</h6><p>10.00 AM - 11.00 PM</p>
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4">Find Us</h4>
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d62647.297615464755!2d106.2944749486328!3d11.079345100000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x310b31f0885d377f%3A0x8ffc0e596e60c800!2sLofi%20Caf%C3%A9!5e0!3m2!1svi!2s!4v1760852874107!5m2!1svi!2s" width="300" height="150" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top">
+        <i class="fa fa-angle-double-up"></i>
+    </a>
+
+    <!-- JS Libraries -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.min.js"></script>
+
+    <!-- Navbar script - ĐÃ CẬP NHẬT ĐỂ LUÔN DÙNG API URL (7074) -->
+    <script>
+        // 👇 HÀM CHUYỂN ĐỔI AVATAR URL THÀNH ABSOLUTE - LUÔN DÙNG https://localhost:7074
+        function getAbsoluteAvatarUrl(relativeUrl) {
+            if (!relativeUrl) return '/img/default-avatar.png';
+
+            // 👇 QUAN TRỌNG: LUÔN DÙNG API URL (7074) cho avatar
+            if (relativeUrl.startsWith('http')) {
+                return relativeUrl; // Đã là absolute URL
+            }
+
+            // 👇 LUÔN TRẢ VỀ URL VỚI https://localhost:7074
+            return `https://localhost:7074${relativeUrl}`;
+        }
+
+        // 👇 HÀM CHÍNH ĐỂ RENDER NAVBAR
+        async function renderNavbar() {
+            const token = localStorage.getItem("token");
+            const email = localStorage.getItem("email");
+            const fullName = localStorage.getItem("fullName");
+            const cachedAvatarUrl = localStorage.getItem("avatarUrl");
+
+            const navLogin = document.getElementById("nav-login");
+            const navRegister = document.getElementById("nav-register");
+            const navUser = document.getElementById("nav-user");
+            const userName = document.getElementById("user-name");
+            const userAvatar = document.getElementById("user-avatar");
+
+            if (token) {
+                // ĐÃ LOGIN
+                navLogin.style.display = "none";
+                navRegister.style.display = "none";
+                navUser.style.display = "block";
+
+                // Hiển thị tên tạm thời
+                userName.textContent = fullName || email || 'User';
+
+                // Hiển thị avatar tạm thời từ cache
+                if (cachedAvatarUrl) {
+                    userAvatar.src = cachedAvatarUrl + '?t=' + Date.now();
+                } else {
+                    userAvatar.src = "/img/default-avatar.png";
+                }
+
+                // ✅ LOAD THÔNG TIN USER MỚI NHẤT TỪ API
+                try {
+                    const userInfo = await loadUserProfile(token);
+                    if (userInfo) {
+                        // Cập nhật tên
+                        const displayName = userInfo.fullName || userInfo.email || 'User';
+                        userName.textContent = displayName;
+
+                        // 👇 CẬP NHẬT AVATAR - LUÔN DÙNG https://localhost:7074
+                        if (userInfo.avatarUrl) {
+                            const absoluteAvatarUrl = getAbsoluteAvatarUrl(userInfo.avatarUrl);
+                            const avatarUrlWithTimestamp = absoluteAvatarUrl + '?t=' + Date.now();
+                            userAvatar.src = avatarUrlWithTimestamp;
+                            localStorage.setItem('avatarUrl', absoluteAvatarUrl);
+                            console.log("🔄 Navbar loading avatar from API (7074):", absoluteAvatarUrl);
+
+                            // Test load ảnh
+                            testImageLoad(absoluteAvatarUrl);
+                        } else {
+                            userAvatar.src = "/img/default-avatar.png";
+                            localStorage.removeItem('avatarUrl');
+                        }
+
+                        // Cập nhật localStorage
+                        if (userInfo.fullName) {
+                            localStorage.setItem('fullName', userInfo.fullName);
+                        }
+                    }
+                } catch (error) {
+                    console.log('Không thể load thông tin user:', error);
+                }
+
+            } else {
+                // CHƯA LOGIN
+                navLogin.style.display = "block";
+                navRegister.style.display = "block";
+                navUser.style.display = "none";
+            }
+        }
+
+        // 👇 HÀM TEST LOAD ẢNH
+        function testImageLoad(url) {
+            const testImg = new Image();
+            testImg.onload = function() {
+                console.log("✅ Navbar avatar loaded successfully from API (7074):", url);
+            };
+            testImg.onerror = function() {
+                console.log("❌ Navbar failed to load avatar from API (7074):", url);
+                // Fallback to default avatar
+                document.getElementById("user-avatar").src = '/img/default-avatar.png';
+            };
+            testImg.src = url;
+        }
+
+        // 👇 HÀM LOAD PROFILE TỪ API - LUÔN DÙNG API (7074)
+        async function loadUserProfile(token) {
+            try {
+                const response = await fetch('https://localhost:7074/api/user/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    cache: 'no-cache'
+                });
+
+                if (response.ok) {
+                    const userInfo = await response.json();
+
+                    // 👇 ĐẢM BẢO AVATAR URL LUÔN DÙNG https://localhost:7074
+                    if (userInfo.avatarUrl && !userInfo.avatarUrl.startsWith('http')) {
+                        userInfo.avatarUrl = getAbsoluteAvatarUrl(userInfo.avatarUrl);
+                    }
+
+                    return userInfo;
+                } else if (response.status === 401) {
+                    // Token hết hạn
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("email");
+                    localStorage.removeItem("fullName");
+                    localStorage.removeItem("avatarUrl");
+                    renderNavbar(); // Render lại navbar
+                    return null;
+                }
+                return null;
+            } catch (error) {
+                console.error('Error loading user profile:', error);
+                return null;
+            }
+        }
+
+        // 👇 HÀM LOGOUT
+        function logout() {
+            if (confirm('Bạn có chắc muốn đăng xuất?')) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("email");
+                localStorage.removeItem("fullName");
+                localStorage.removeItem("avatarUrl");
+                renderNavbar();
+                window.location.href = "/";
+            }
+        }
+
+        // 👇 BACK TO TOP BUTTON
+        $(document).ready(function () {
+            $(window).scroll(function () {
+                if ($(this).scrollTop() > 100) {
+                    $('.back-to-top').fadeIn();
+                } else {
+                    $('.back-to-top').fadeOut();
+                }
+            });
+
+            $('.back-to-top').click(function () {
+                $('html, body').animate({ scrollTop: 0 }, 800);
+                return false;
+            });
+        });
+
+        // 👇 LOAD NAVBAR KHI TRANG ĐƯỢC TẢI
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(renderNavbar, 100);
+        });
+    </script>
+
+    <!-- Chatbot -->
+    <script async src="https://chat.taggoai.com/v2.js" data-taggo-botid="683d40f61d7d34c46b93bb6c"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

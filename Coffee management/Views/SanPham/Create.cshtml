@@ -1,0 +1,76 @@
+﻿@using CoffeeManagement.Core.Models
+@model SanPham
+@{
+    ViewBag.Title = "Thêm sản phẩm";
+}
+
+<h2>Thêm sản phẩm</h2>
+
+<form id="formCreate" enctype="multipart/form-data">
+    <div class="form-group">
+        <label asp-for="TenSP"></label>
+        <input name="TenSP" class="form-control" />
+        <span asp-validation-for="TenSP" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MaLoaiSP"></label>
+        <select name="MaLoaiSP" class="form-control">
+            <option value="">-- Chọn loại sản phẩm --</option>
+            @foreach (var loai in ViewBag.LoaiSanPhams as SelectList)
+            {
+                    <option value="@loai.Value">@loai.Text</option>
+            }
+        </select>
+        <span asp-validation-for="MaLoaiSP" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="GiaBan"></label>
+        <input name="GiaBan" type="number" class="form-control" />
+        <span asp-validation-for="GiaBan" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="DVT"></label>
+        <input name="DVT" class="form-control" />
+        <span asp-validation-for="DVT" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Chọn ảnh</label>
+        <input type="file" name="UploadedImage" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu</button>
+</form>
+
+@section Scripts {
+        <script>
+            $(document).ready(function () {
+                $("#formCreate").submit(function (e) {
+                    e.preventDefault();
+
+                    var formData = new FormData(this);
+
+                    $.ajax({
+                        url: '/api/SanPhamApi',
+                        type: 'POST',
+                        data: formData,
+                        contentType: false,
+                        processData: false,
+                        success: function (res) {
+                            alert("Thêm sản phẩm thành công!");
+                            window.location.href = "/SanPham"; // hoặc redirect lại Index
+                        },
+                        error: function (xhr) {
+                            alert("Lỗi khi thêm sản phẩm!");
+                            console.error(xhr.responseText);
+                        }
+                    });
+                });
+            });
+        </script>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

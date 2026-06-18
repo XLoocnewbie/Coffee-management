@@ -1,0 +1,21 @@
+﻿@page
+@model LockoutModel
+@{
+    ViewData["Title"] = "Locked Out";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="welcome-banner text-danger">
+        Account Locked
+    </div>
+
+    <div class="neumorphic neumorphic-card text-center">
+        <h1 class="text-danger">@ViewData["Title"]</h1>
+        <p class="text-danger">This account has been locked out. Please try again later.</p>
+        <a href="/Identity/Account/Login" class="neumorphic neumorphic-button w-100">Back to Login</a>
+    </div>
+</body>

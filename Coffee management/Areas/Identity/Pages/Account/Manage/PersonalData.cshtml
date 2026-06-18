@@ -1,0 +1,474 @@
+﻿@page
+@model Coffee_management.Areas.Identity.Pages.Account.Manage.PersonalDataModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<style>
+    .avatar-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .avatar-img {
+        width: 200px;
+        height: 200px;
+        object-fit: cover;
+        border: 3px solid #007bff;
+        border-radius: 50%;
+    }
+
+    .avatar-actions {
+        margin-top: 15px;
+    }
+
+    .upload-info {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="container mt-4">
+    <h3 class="mb-4 text-center">👤 Thông tin cá nhân</h3>
+
+    <div id="errorAlert" class="alert alert-danger d-none"></div>
+    <div id="successAlert" class="alert alert-success d-none"></div>
+
+    <div class="row">
+        <!-- Cột ảnh đại diện -->
+        <div class="col-md-4">
+            <div class="avatar-section">
+                <h5>🖼️ Ảnh đại diện</h5>
+                <img id="avatarPreview" src="/img/default-avatar.png" alt="Avatar"
+                     class="avatar-img mb-3" />
+
+                <div class="avatar-actions">
+                    <input type="file" id="avatarFile" class="form-control" accept="image/*"
+                           style="display: none;" />
+                    <button type="button" class="btn btn-primary btn-sm"
+                            onclick="document.getElementById('avatarFile').click()">
+                        📁 Chọn ảnh
+                    </button>
+                    <button id="remove-avatar-btn" class="btn btn-outline-danger mt-2" onclick="removeAvatar()" style="display: none;">
+                        <i class="fas fa-trash"></i>
+                        🗑️ Xóa ảnh đại diện
+                    </button>
+                </div>
+
+                <div class="upload-info">
+                    📌 Hỗ trợ: JPG, PNG, GIF<br>
+                    ⚠️ Tối đa: 5MB
+                </div>
+
+                <div id="uploadProgress" class="progress mt-2" style="display: none;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated"
+                         role="progressbar" style="width: 0%">
+                        Đang upload...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Điểm tích lũy -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">⭐ Điểm tích lũy</h5>
+                    <h2 class="text-primary" id="diemTichLuyDisplay">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột thông tin cá nhân -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">📝 Thông tin cá nhân</h5>
+
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label for="fullName"><strong>Họ và tên</strong></label>
+                            <input type="text" id="fullName" class="form-control" disabled />
+                            <small class="text-muted">Họ và tên không thể thay đổi</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email"><strong>Email</strong></label>
+                            <input type="email" id="email" class="form-control" disabled />
+                            <small class="text-muted">Email không thể thay đổi</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phoneNumber"><strong>Số điện thoại</strong></label>
+                            <input type="text" id="phoneNumber" class="form-control" placeholder="Nhập số điện thoại" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ngaySinh"><strong>Ngày sinh</strong></label>
+                            <input type="date" id="ngaySinh" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gioiTinh"><strong>Giới tính</strong></label>
+                            <select id="gioiTinh" class="form-control">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="diaChi"><strong>Địa chỉ</strong></label>
+                            <textarea id="diaChi" class="form-control" rows="3" placeholder="Nhập địa chỉ"></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="button" class="btn btn-success" onclick="updateProfile()">
+                                💾 Lưu thay đổi
+                            </button>
+                            <button type="button" class="btn btn-info" onclick="loadProfile()">
+                                🔄 Load lại
+                            </button>
+                            <button type="button" class="btn btn-warning" onclick="clearCache()">
+                                🧹 Clear Cache
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const version = '1.0.6';
+        console.log('🔄 PersonalData page loaded - Version:', version);
+
+        const apiBase = "https://localhost:7074/api/user";
+
+        // 👇 HÀM CHUYỂN ĐỔI AVATAR URL - LUÔN DÙNG API URL (port 7074)
+        function getAbsoluteAvatarUrl(relativeUrl) {
+            if (!relativeUrl) return '/img/default-avatar.png';
+
+            // 👇 QUAN TRỌNG: LUÔN DÙNG API URL
+            if (relativeUrl.startsWith('http')) {
+                return relativeUrl; // Đã là absolute URL
+            }
+            return `https://localhost:7074${relativeUrl}`;
+        }
+
+        // 👇 HÀM CLEAR CACHE
+        function clearCache() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('email');
+            localStorage.removeItem('fullName');
+            localStorage.removeItem('avatarUrl');
+            location.reload(true);
+        }
+
+        // 👇 ĐỊNH NGHĨA HÀM removeAvatar TRƯỚC KHI SỬ DỤNG
+        async function removeAvatar() {
+            if (!confirm('Bạn có chắc muốn xóa ảnh đại diện?')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem("token");
+                const response = await fetch('https://localhost:7074/api/user/remove-avatar', {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert('✅ Đã xóa ảnh đại diện!');
+
+                    // Cập nhật UI
+                    document.getElementById('avatarPreview').src = '/img/default-avatar.png';
+
+                    // Cập nhật navbar
+                    localStorage.removeItem('avatarUrl');
+                    if (typeof renderNavbar === 'function') {
+                        renderNavbar();
+                    }
+
+                    // Reload để cập nhật thông tin
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+
+                } else {
+                    const error = await response.json();
+                    alert('❌ Lỗi: ' + (error.message || 'Không thể xóa ảnh'));
+                }
+            } catch (error) {
+                console.error('Remove avatar error:', error);
+                alert('❌ Lỗi kết nối đến server');
+            }
+        }
+
+        // 👇 HÀM UPLOAD AVATAR
+        async function uploadAvatar(file) {
+            try {
+                const token = localStorage.getItem("token");
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('https://localhost:7074/api/user/upload-avatar', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('✅ ' + result.message);
+
+                    // Cập nhật avatar hiển thị
+                    const newAvatarUrl = result.avatarUrl + '?t=' + Date.now();
+                    document.getElementById('avatarPreview').src = newAvatarUrl;
+
+                    // Cập nhật navbar
+                    localStorage.setItem('avatarUrl', result.avatarUrl);
+                    if (typeof renderNavbar === 'function') {
+                        renderNavbar();
+                    }
+
+                    // Reload để cập nhật thông tin
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+
+                } else {
+                    const error = await response.json();
+                    alert('❌ Lỗi: ' + (error.message || 'Upload thất bại'));
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('❌ Lỗi kết nối đến server');
+            }
+        }
+
+        // 👇 XỬ LÝ FILE INPUT
+        document.getElementById('avatarFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Validate file
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('❌ Chỉ chấp nhận file ảnh (JPEG, PNG, GIF)');
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('❌ File quá lớn. Tối đa 5MB.');
+                    return;
+                }
+
+                uploadAvatar(file);
+            }
+        });
+
+        // 👇 HÀM HIỂN THỊ THÔNG BÁO
+        function showError(message) {
+            const errorAlert = document.getElementById("errorAlert");
+            errorAlert.innerHTML = `❌ ${message}`;
+            errorAlert.classList.remove("d-none");
+            setTimeout(() => errorAlert.classList.add("d-none"), 10000);
+        }
+
+        function showSuccess(message) {
+            const successAlert = document.getElementById("successAlert");
+            successAlert.innerHTML = `✅ ${message}`;
+            successAlert.classList.remove("d-none");
+            setTimeout(() => successAlert.classList.add("d-none"), 5000);
+        }
+
+        // 👇 LOAD PROFILE - ĐÃ SỬA ĐỂ LUÔN DÙNG API URL
+        async function loadProfile() {
+            console.log("🔄 Đang tải profile...");
+            const token = localStorage.getItem("token");
+            if (!token) {
+                showError("Không tìm thấy token. Vui lòng đăng nhập lại!");
+                setTimeout(() => window.location.href = "/Identity/Account/Login", 2000);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiBase}/profile`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    cache: 'no-cache'
+                });
+
+                if (response.status === 401) {
+                    showError("Phiên đăng nhập hết hạn!");
+                    localStorage.removeItem("token");
+                    return;
+                }
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const user = await response.json();
+                console.log("✅ User data:", user);
+
+                // Điền dữ liệu vào form
+                document.getElementById("fullName").value = user.fullName || "";
+                document.getElementById("email").value = user.email || "";
+                document.getElementById("phoneNumber").value = user.phoneNumber || "";
+                document.getElementById("ngaySinh").value = user.ngaySinh || "";
+                document.getElementById("gioiTinh").value = user.gioiTinh || "";
+                document.getElementById("diaChi").value = user.diaChi || "";
+                document.getElementById("diemTichLuyDisplay").textContent = user.diemTichLuy || 0;
+
+                // 👇 HIỂN THỊ ẢNH ĐẠI DIỆN - LUÔN DÙNG API URL
+                if (user.avatarUrl) {
+                    const absoluteAvatarUrl = getAbsoluteAvatarUrl(user.avatarUrl);
+                    const avatarUrlWithTimestamp = absoluteAvatarUrl + '?t=' + Date.now();
+                    document.getElementById("avatarPreview").src = avatarUrlWithTimestamp;
+                    localStorage.setItem('avatarUrl', absoluteAvatarUrl);
+                    console.log("🔄 Loading avatar from API:", absoluteAvatarUrl);
+
+                    // Test load ảnh
+                    testImageLoad(absoluteAvatarUrl);
+                } else {
+                    document.getElementById("avatarPreview").src = '/img/default-avatar.png';
+                    localStorage.removeItem('avatarUrl');
+                }
+
+                showSuccess("✅ Tải thông tin thành công!");
+
+            } catch (error) {
+                console.error("❌ Error:", error);
+                showError("❌ Lỗi khi tải thông tin: " + error.message);
+            }
+        }
+
+        // 👇 HÀM TEST LOAD ẢNH
+        function testImageLoad(url) {
+            const testImg = new Image();
+            testImg.onload = function() {
+                console.log("✅ Avatar image loaded successfully from API:", url);
+            };
+            testImg.onerror = function() {
+                console.log("❌ Failed to load avatar image from API:", url);
+                // Fallback to default avatar
+                document.getElementById("avatarPreview").src = '/img/default-avatar.png';
+            };
+            testImg.src = url;
+        }
+
+        // 👇 UPDATE PROFILE
+        async function updateProfile() {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                showError("Vui lòng đăng nhập!");
+                return;
+            }
+
+            const ngaySinhValue = document.getElementById("ngaySinh").value;
+
+            const profile = {
+                FullName: document.getElementById("fullName").value || null,
+                PhoneNumber: document.getElementById("phoneNumber").value || null,
+                NgaySinh: ngaySinhValue ? new Date(ngaySinhValue).toISOString() : null,
+                NgaySinhString: ngaySinhValue || null,
+                GioiTinh: document.getElementById("gioiTinh").value || null,
+                DiaChi: document.getElementById("diaChi").value || null
+            };
+
+            console.log("🔄 Đang cập nhật profile:", profile);
+
+            try {
+                const response = await fetch(`${apiBase}/update-profile`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify(profile)
+                });
+
+                console.log("📨 Update response status:", response.status);
+
+                if (response.status === 401) {
+                    showError("Phiên đăng nhập hết hạn!");
+                    localStorage.removeItem("token");
+                    return;
+                }
+
+                const responseText = await response.text();
+                console.log("📨 Update response text:", responseText);
+
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch {
+                    result = { message: responseText };
+                }
+
+                if (response.ok) {
+                    showSuccess("✅ Cập nhật thành công!");
+                    // Cập nhật localStorage
+                    if (profile.FullName) {
+                       localStorage.setItem('fullName', profile.FullName);
+                    }
+                    // Cập nhật navbar
+                    if (typeof renderNavbar === 'function') {
+                        setTimeout(renderNavbar, 500);
+                    }
+                    // Load lại profile để cập nhật giá trị
+                    setTimeout(loadProfile, 1000);
+                } else {
+                    console.error("❌ Update failed details:", result);
+                    showError("❌ Lỗi khi cập nhật: " + (result.message || JSON.stringify(result.errors || result)));
+                }
+            } catch (error) {
+                console.error("❌ Update error:", error);
+                showError("❌ Lỗi kết nối: " + error.message);
+            }
+        }
+
+        // 👇 KIỂM TRA AVATAR KHI TRANG LOAD
+        async function checkAvatarExists() {
+            try {
+                const token = localStorage.getItem("token");
+                const response = await fetch('https://localhost:7074/api/user/check-avatar-exists', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Avatar check:', result);
+
+                    if (result.hasAvatar && !result.fileExists) {
+                        console.warn('❌ Avatar URL exists in DB but file missing:', result.avatarUrl);
+                    }
+                }
+            } catch (error) {
+                console.error('Avatar check error:', error);
+            }
+        }
+
+        // 👇 LOAD KHI TRANG MỞ
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("🚀 PersonalData page initialized");
+            loadProfile();
+
+            // Debug: kiểm tra avatar tồn tại
+            checkAvatarExists();
+        });
+    </script>
+}
